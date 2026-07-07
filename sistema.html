@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Atendimentos e Follow-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple-900:#3b0a5c;
+  --purple-700:#6a1b9a;
+  --purple-600:#8228b8;
+  --purple-500:#9c3fd4;
+  --purple-100:#f1e3fb;
+  --pink-500:#ec407a;
+  --pink-300:#f48fb1;
+  --pink-100:#fce4ec;
+  --bg:#faf7fc;
+  --card-bg:#ffffff;
+  --ink:#2a1a35;
+  --ink-soft:#6b5b76;
+  --border:#e9defc;
+  --success:#2e9e6c;
+  --warn:#e0a721;
+  --danger:#e0435c;
+  --radius-lg:20px;
+  --radius-md:14px;
+  --radius-sm:9px;
+  --shadow-soft:0 2px 10px rgba(106,27,154,0.06), 0 10px 30px rgba(106,27,154,0.05);
+  --shadow-hover:0 6px 20px rgba(106,27,154,0.12), 0 16px 40px rgba(106,27,154,0.08);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:'Manrope', sans-serif;
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgba(236,64,122,0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(130,40,184,0.08), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  padding-bottom:60px;
+}
+h1,h2,h3,.brand{font-family:'Fraunces', serif;}
+
+/* Header */
+header{
+  background:linear-gradient(120deg, var(--purple-700) 0%, var(--purple-600) 55%, var(--pink-500) 130%);
+  padding:34px clamp(20px,5vw,56px) 46px;
+  position:relative;
+  overflow:hidden;
+  border-radius:0 0 32px 32px;
+  box-shadow:0 12px 30px rgba(106,27,154,0.22);
+}
+header::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image: radial-gradient(circle at 85% 20%, rgba(255,255,255,0.16) 0, transparent 45%),
+                     radial-gradient(circle at 10% 90%, rgba(255,255,255,0.10) 0, transparent 40%);
+  pointer-events:none;
+}
+.header-inner{position:relative; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px;}
+.brand{color:#fff; font-size:clamp(24px,3.4vw,34px); font-weight:600; letter-spacing:-0.01em;}
+.brand span{display:block; font-family:'Manrope'; font-size:13px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:rgba(255,255,255,0.75); margin-bottom:6px;}
+.btn{
+  border:none; cursor:pointer; font-family:'Manrope'; font-weight:700; font-size:14.5px;
+  border-radius:999px; padding:13px 26px; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary{background:#fff; color:var(--purple-700); box-shadow:0 8px 22px rgba(0,0,0,0.15);}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(0,0,0,0.2);}
+.btn-secondary{background:rgba(255,255,255,0.14); color:#fff; border:1.5px solid rgba(255,255,255,0.5);}
+.btn-secondary:hover{background:rgba(255,255,255,0.24);}
+.btn-ghost{background:transparent; color:var(--ink-soft); border:1.5px solid var(--border); padding:9px 16px; font-size:13.5px;}
+.btn-ghost:hover{border-color:var(--purple-500); color:var(--purple-700);}
+.btn-danger-ghost{background:transparent; color:var(--danger); border:1.5px solid #f3c6cd; padding:8px 14px; font-size:13px;}
+.btn-danger-ghost:hover{background:#fdeef1;}
+
+main{max-width:1280px; margin:0 auto; padding:0 clamp(20px,5vw,56px);}
+
+/* KPI cards */
+.kpi-grid{
+  display:grid; grid-template-columns:repeat(6,1fr); gap:16px;
+  margin-top:-36px; position:relative; z-index:2;
+}
+.kpi-card{
+  background:var(--card-bg); border-radius:var(--radius-md); padding:18px 18px 16px;
+  box-shadow:var(--shadow-soft); border:1px solid var(--border);
+  display:flex; flex-direction:column; gap:6px; min-width:0;
+}
+.kpi-label{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft);}
+.kpi-value{font-family:'Fraunces'; font-size:32px; font-weight:600; color:var(--purple-700); line-height:1;}
+.kpi-card.warn .kpi-value{color:var(--warn);}
+.kpi-card.danger .kpi-value{color:var(--danger);}
+.kpi-card.success .kpi-value{color:var(--success);}
+.kpi-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px;}
+
+/* Section cards */
+.section{
+  background:var(--card-bg); border-radius:var(--radius-lg); padding:28px clamp(18px,3vw,32px);
+  margin-top:26px; box-shadow:var(--shadow-soft); border:1px solid var(--border);
+}
+.section-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
+.section-title{font-size:20px; font-weight:600; color:var(--purple-900);}
+.section-sub{color:var(--ink-soft); font-size:13.5px; margin-top:2px;}
+
+/* Dashboard charts */
+.dash-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:22px;}
+.chart-box{border:1px solid var(--border); border-radius:var(--radius-md); padding:18px;}
+.chart-title{font-weight:700; font-size:14px; color:var(--ink); margin-bottom:14px;}
+.bar-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.bar-label{width:64px; font-size:12.5px; color:var(--ink-soft); flex-shrink:0;}
+.bar-track{flex:1; background:var(--purple-100); border-radius:8px; height:16px; overflow:hidden;}
+.bar-fill{height:100%; border-radius:8px; background:linear-gradient(90deg, var(--purple-600), var(--pink-500)); transition:width .5s ease;}
+.bar-num{width:28px; text-align:right; font-size:12.5px; font-weight:700; color:var(--purple-700);}
+
+.status-legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;}
+.legend-pill{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft); background:var(--bg); border:1px solid var(--border); padding:6px 11px; border-radius:999px;}
+
+.followup-list{display:flex; flex-direction:column; gap:10px; max-height:290px; overflow-y:auto; padding-right:4px;}
+.followup-item{display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-radius:var(--radius-sm); background:var(--bg); border:1px solid var(--border);}
+.followup-item.atrasado{background:#fdeef1; border-color:#f6c9d3;}
+.fi-name{font-weight:700; font-size:13.5px;}
+.fi-sub{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+.fi-date{font-size:12.5px; font-weight:700;}
+
+/* Form */
+.form-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field.full{grid-column:1 / -1;}
+label{font-size:12.5px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em;}
+input, select, textarea{
+  font-family:'Manrope'; font-size:14.5px; padding:11px 13px; border-radius:var(--radius-sm);
+  border:1.5px solid var(--border); background:var(--bg); color:var(--ink); transition:border-color .15s ease, box-shadow .15s ease;
+}
+input:focus, select:focus, textarea:focus{outline:none; border-color:var(--purple-500); box-shadow:0 0 0 4px rgba(156,63,212,0.12); background:#fff;}
+textarea{resize:vertical; min-height:70px;}
+.form-actions{display:flex; gap:12px; margin-top:22px; align-items:center;}
+.required-note{font-size:12px; color:var(--ink-soft); margin-left:auto;}
+
+/* Filters */
+.filters{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:end;}
+
+/* Table */
+.table-wrap{overflow-x:auto; margin-top:6px; border-radius:var(--radius-md); border:1px solid var(--border);}
+table{width:100%; border-collapse:collapse; font-size:13.5px; min-width:920px;}
+thead th{
+  background:var(--purple-100); color:var(--purple-900); font-weight:700; text-align:left;
+  padding:13px 14px; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap;
+}
+tbody td{padding:13px 14px; border-top:1px solid var(--border); vertical-align:middle;}
+tbody tr:hover{background:#fbf6ff;}
+tbody tr.row-atrasado{background:#fdf1f4;}
+tbody tr.row-atrasado:hover{background:#fbe6ea;}
+
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; white-space:nowrap;}
+.badge-novo{background:#e3ecfb; color:#2f5fc7;}
+.badge-andamento{background:#fdf1d6; color:#a67608;}
+.badge-aguardando{background:#eee0fb; color:var(--purple-700);}
+.badge-concluido{background:#dcf3e6; color:var(--success);}
+.badge-cancelado{background:#f2e4e6; color:#8a5a60;}
+
+.sit-badge{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:999px;}
+.sit-emdia{background:#dcf3e6; color:var(--success);}
+.sit-hoje{background:#fdf1d6; color:var(--warn);}
+.sit-atrasado{background:#fbdde3; color:var(--danger);}
+.sit-concluido{background:#e6e6ec; color:#6b6b78;}
+
+.action-icons{display:flex; gap:8px;}
+.icon-btn{width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:.15s;}
+.icon-btn:hover{background:var(--purple-100); border-color:var(--purple-500);}
+.icon-btn.del:hover{background:#fdeef1; border-color:#f3c6cd;}
+
+.empty-state{text-align:center; padding:50px 20px; color:var(--ink-soft);}
+.empty-state .emoji{font-size:36px; display:block; margin-bottom:10px;}
+
+/* Modal */
+.modal-overlay{position:fixed; inset:0; background:rgba(59,10,92,0.35); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; z-index:100; opacity:0; pointer-events:none; transition:opacity .2s ease; padding:20px;}
+.modal-overlay.active{opacity:1; pointer-events:auto;}
+.modal-box{background:#fff; border-radius:var(--radius-lg); padding:30px; max-width:420px; width:100%; box-shadow:0 24px 60px rgba(59,10,92,0.3); transform:translateY(14px); transition:transform .2s ease;}
+.modal-overlay.active .modal-box{transform:translateY(0);}
+.modal-box h3{color:var(--purple-900); margin-bottom:10px; font-size:19px;}
+.modal-box p{color:var(--ink-soft); font-size:14px; line-height:1.5; margin-bottom:22px;}
+.modal-actions{display:flex; gap:10px; justify-content:flex-end;}
+
+/* Toast */
+.toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--purple-900); color:#fff; padding:14px 22px; border-radius:12px; font-size:14px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,0.25); z-index:200; opacity:0; pointer-events:none; transition:.25s; display:flex; align-items:center; gap:10px;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.toast.error{background:var(--danger);}
+.toast.success{background:var(--success);}
+
+.loader{display:inline-block; width:16px; height:16px; border:2.5px solid rgba(255,255,255,0.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite;}
+.loader.dark{border:2.5px solid rgba(106,27,154,0.25); border-top-color:var(--purple-700);}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.overlay-loading{display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px; gap:14px; color:var(--ink-soft);}
+
+@media (max-width:1000px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr);}
+  .dash-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:repeat(2,1fr);}
+  .filters{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:640px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .form-grid{grid-template-columns:1fr;}
+  .filters{grid-template-columns:1fr;}
+  header{border-radius:0 0 22px 22px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand"><span>Painel de relacionamento</span>Gestão de Atendimentos &amp; Follow-up</div>
+    <div style="display:flex; gap:12px;">
+      <button class="btn btn-secondary" onclick="carregarDados()">↻ Atualizar</button>
+      <button class="btn btn-primary" onclick="abrirNovoAtendimento()">+ Novo atendimento</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- KPIs -->
+  <section class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card">
+      <span class="kpi-label">Total</span>
+      <span class="kpi-value" id="kpiTotal">–</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Em aberto</span>
+      <span class="kpi-value" id="kpiAberto">–</span>
+    </div>
+    <div class="kpi-card warn">
+      <span class="kpi-label">Follow-up hoje</span>
+      <span class="kpi-value" id="kpiHoje">–</span>
+    </div>
+    <div class="kpi-card danger">
+      <span class="kpi-label">Atrasados</span>
+      <span class="kpi-value" id="kpiAtrasados">–</span>
+    </div>
+    <div class="kpi-card success">
+      <span class="kpi-label">Concluídos</span>
+      <span class="kpi-value" id="kpiConcluidos">–</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Responsáveis ativos</span>
+      <span class="kpi-value" id="kpiResp">–</span>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Dashboard</div>
+        <div class="section-sub">Visão geral dos atendimentos e follow-ups</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="chart-box">
+        <div class="chart-title">Atendimentos por mês</div>
+        <div id="chartMes"></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Atendimentos por status</div>
+        <div id="chartStatus"></div>
+        <div class="status-legend" id="legendStatus"></div>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-top:18px;">
+      <div class="chart-title">Próximos follow-ups</div>
+      <div class="followup-list" id="followupList"></div>
+    </div>
+  </section>
+
+  <!-- Formulário -->
+  <section class="section" id="formSection">
+    <div class="section-head">
+      <div>
+        <div class="section-title" id="formTitle">Cadastrar atendimento</div>
+        <div class="section-sub">Preencha os campos obrigatórios (*) para registrar</div>
+      </div>
+      <button class="btn btn-ghost" id="btnCancelarEdicao" style="display:none;" onclick="cancelarEdicao()">Cancelar edição</button>
+    </div>
+    <form id="formAtendimento" onsubmit="salvarAtendimento(event)">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field">
+          <label>Nome do cliente *</label>
+          <input type="text" id="f_nome" required>
+        </div>
+        <div class="field">
+          <label>Empresa</label>
+          <input type="text" id="f_empresa">
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input type="text" id="f_telefone" placeholder="(11) 99999-9999">
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" id="f_email">
+        </div>
+        <div class="field">
+          <label>Data do atendimento *</label>
+          <input type="date" id="f_dataAtendimento" required>
+        </div>
+        <div class="field">
+          <label>Responsável *</label>
+          <select id="f_responsavel" required><option value="">Selecione...</option></select>
+        </div>
+        <div class="field">
+          <label>Assunto</label>
+          <input type="text" id="f_assunto">
+        </div>
+        <div class="field">
+          <label>Status *</label>
+          <select id="f_status" required><option value="">Selecione...</option></select>
+        </div>
+        <div class="field">
+          <label>Próximo follow-up</label>
+          <input type="date" id="f_proximoFollowUp">
+        </div>
+        <div class="field full">
+          <label>Observações</label>
+          <textarea id="f_observacoes"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="btnSalvar">Salvar atendimento</button>
+        <span class="required-note">* campos obrigatórios</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Filtros + Tabela -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Acompanhamento de atendimentos</div>
+        <div class="section-sub">Filtre e acompanhe o andamento de cada registro</div>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="field">
+        <label>Status</label>
+        <select id="filtroStatus" onchange="renderTabela()"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label>Responsável</label>
+        <select id="filtroResponsavel" onchange="renderTabela()"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label>Situação do follow-up</label>
+        <select id="filtroSituacao" onchange="renderTabela()">
+          <option value="">Todas</option>
+          <option value="Atrasado">Atrasado</option>
+          <option value="Hoje">Hoje</option>
+          <option value="Em dia">Em dia</option>
+          <option value="Concluído">Concluído</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Buscar cliente</label>
+        <input type="text" id="filtroBusca" placeholder="Nome do cliente..." oninput="renderTabela()">
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Empresa</th>
+            <th>Data atend.</th>
+            <th>Responsável</th>
+            <th>Assunto</th>
+            <th>Status</th>
+            <th>Próximo follow-up</th>
+            <th>Situação</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaBody">
+          <tr><td colspan="9"><div class="overlay-loading"><div class="loader dark"></div>Carregando atendimentos...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Modal confirmação exclusão -->
+<div class="modal-overlay" id="modalExcluir">
+  <div class="modal-box">
+    <h3>Excluir atendimento?</h3>
+    <p>Essa ação não pode ser desfeita. O registro de <strong id="modalNomeCliente"></strong> será removido permanentemente.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" style="background:var(--danger); color:#fff;" onclick="confirmarExclusao()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw6kZjWwS6W20jI1mJggEzOS-lIZ75I85Zp-XDhvMHIIeim8TUAhju2hhQqdts4xf8o/exec";
+
+let atendimentos = [];
+let responsaveis = [];
+let statusList = [];
+let idParaExcluir = null;
+
+function toast(msg, type=""){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show " + type;
+  setTimeout(()=> t.className = "toast", 2600);
+}
+
+function parseDataBR(str){
+  if(!str) return null;
+  if(str instanceof Date) return str;
+  const partes = String(str).split("/");
+  if(partes.length===3){
+    return new Date(partes[2], partes[1]-1, partes[0]);
+  }
+  const d = new Date(str);
+  return isNaN(d) ? null : d;
+}
+function formatarBR(dateObj){
+  if(!dateObj) return "";
+  const d = String(dateObj.getDate()).padStart(2,"0");
+  const m = String(dateObj.getMonth()+1).padStart(2,"0");
+  const y = dateObj.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+function isoParaBR(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+function brParaIso(br){
+  if(!br) return "";
+  const [d,m,y] = br.split("/");
+  return `${y}-${m}-${d}`;
+}
+
+async function carregarDados(){
+  document.getElementById("tabelaBody").innerHTML = `<tr><td colspan="9"><div class="overlay-loading"><div class="loader dark"></div>Carregando atendimentos...</div></td></tr>`;
+  try{
+    const [rAt, rResp, rStat] = await Promise.all([
+      fetch(`${API_URL}?action=listar`).then(r=>r.json()),
+      fetch(`${API_URL}?action=responsaveis`).then(r=>r.json()),
+      fetch(`${API_URL}?action=statusDisponiveis`).then(r=>r.json())
+    ]);
+    if(!rAt.ok) throw new Error(rAt.erro || "Erro ao carregar atendimentos");
+    atendimentos = rAt.dados || [];
+    responsaveis = rResp.dados || [];
+    statusList = rStat.dados || [];
+
+    preencherSelects();
+    renderKPIs();
+    renderDashboard();
+    renderTabela();
+  }catch(err){
+    toast("Erro ao carregar dados: " + err.message, "error");
+    document.getElementById("tabelaBody").innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="emoji">⚠️</span>Não foi possível carregar os dados.</div></td></tr>`;
+  }
+}
+
+function preencherSelects(){
+  const selResp = document.getElementById("f_responsavel");
+  const selStatus = document.getElementById("f_status");
+  const filtroResp = document.getElementById("filtroResponsavel");
+  const filtroStatus = document.getElementById("filtroStatus");
+
+  selResp.innerHTML = `<option value="">Selecione...</option>` + responsaveis.map(r=>`<option value="${r}">${r}</option>`).join("");
+  selStatus.innerHTML = `<option value="">Selecione...</option>` + statusList.map(s=>`<option value="${s}">${s}</option>`).join("");
+  filtroResp.innerHTML = `<option value="">Todos</option>` + responsaveis.map(r=>`<option value="${r}">${r}</option>`).join("");
+  filtroStatus.innerHTML = `<option value="">Todos</option>` + statusList.map(s=>`<option value="${s}">${s}</option>`).join("");
+
+  document.getElementById("kpiResp").textContent = responsaveis.length;
+}
+
+function badgeStatus(status){
+  const map = {
+    "Novo":"badge-novo", "Em andamento":"badge-andamento", "Aguardando cliente":"badge-aguardando",
+    "Concluído":"badge-concluido", "Cancelado":"badge-cancelado"
+  };
+  return `<span class="badge ${map[status]||'badge-novo'}">${status||"-"}</span>`;
+}
+function badgeSituacao(sit){
+  const map = { "Em dia":["sit-emdia","🟢"], "Hoje":["sit-hoje","🟡"], "Atrasado":["sit-atrasado","🔴"], "Concluído":["sit-concluido","⚪"] };
+  const [cls, dot] = map[sit] || ["sit-emdia",""];
+  return `<span class="sit-badge ${cls}">${dot} ${sit||"-"}</span>`;
+}
+
+function renderKPIs(){
+  const total = atendimentos.length;
+  const concluidos = atendimentos.filter(a=>a.Status==="Concluído").length;
+  const aberto = atendimentos.filter(a=>a.Status!=="Concluído" && a.Status!=="Cancelado").length;
+  const hoje = atendimentos.filter(a=>a.Situacao_FollowUp==="Hoje").length;
+  const atrasados = atendimentos.filter(a=>a.Situacao_FollowUp==="Atrasado").length;
+
+  document.getElementById("kpiTotal").textContent = total;
+  document.getElementById("kpiAberto").textContent = aberto;
+  document.getElementById("kpiHoje").textContent = hoje;
+  document.getElementById("kpiAtrasados").textContent = atrasados;
+  document.getElementById("kpiConcluidos").textContent = concluidos;
+}
+
+function renderDashboard(){
+  // Por mês
+  const meses = {};
+  atendimentos.forEach(a=>{
+    const d = parseDataBR(a.Data_Atendimento);
+    if(!d) return;
+    const chave = `${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
+    meses[chave] = (meses[chave]||0)+1;
+  });
+  const mesesOrdenados = Object.keys(meses).sort((a,b)=>{
+    const [ma,ya]=a.split("/"); const [mb,yb]=b.split("/");
+    return new Date(ya,ma-1) - new Date(yb,mb-1);
+  }).slice(-6);
+  const maxMes = Math.max(1, ...mesesOrdenados.map(m=>meses[m]));
+  document.getElementById("chartMes").innerHTML = mesesOrdenados.length ? mesesOrdenados.map(m=>`
+    <div class="bar-row">
+      <span class="bar-label">${m}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(meses[m]/maxMes*100)}%"></div></div>
+      <span class="bar-num">${meses[m]}</span>
+    </div>`).join("") : `<div class="empty-state" style="padding:20px;"><span class="emoji">📊</span>Sem dados ainda</div>`;
+
+  // Por status
+  const statusCount = {};
+  statusList.forEach(s=> statusCount[s]=0);
+  atendimentos.forEach(a=>{ statusCount[a.Status] = (statusCount[a.Status]||0)+1; });
+  const maxStatus = Math.max(1, ...Object.values(statusCount));
+  document.getElementById("chartStatus").innerHTML = Object.keys(statusCount).map(s=>`
+    <div class="bar-row">
+      <span class="bar-label" style="width:120px;">${s}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(statusCount[s]/maxStatus*100)}%"></div></div>
+      <span class="bar-num">${statusCount[s]}</span>
+    </div>`).join("");
+  document.getElementById("legendStatus").innerHTML = "";
+
+  // Próximos follow-ups
+  const abertos = atendimentos.filter(a=> a.Status!=="Concluído" && a.Status!=="Cancelado" && a.Data_Proximo_FollowUp)
+    .sort((a,b)=> parseDataBR(a.Data_Proximo_FollowUp) - parseDataBR(b.Data_Proximo_FollowUp))
+    .slice(0,8);
+  document.getElementById("followupList").innerHTML = abertos.length ? abertos.map(a=>`
+    <div class="followup-item ${a.Situacao_FollowUp==='Atrasado'?'atrasado':''}">
+      <div>
+        <div class="fi-name">${a.Nome_Cliente}</div>
+        <div class="fi-sub">${a.Responsavel} · ${a.Assunto||"sem assunto"}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="fi-date" style="color:${a.Situacao_FollowUp==='Atrasado'?'var(--danger)':'var(--purple-700)'}">${a.Data_Proximo_FollowUp}</div>
+        ${badgeSituacao(a.Situacao_FollowUp)}
+      </div>
+    </div>`).join("") : `<div class="empty-state" style="padding:20px;"><span class="emoji">✅</span>Nenhum follow-up pendente</div>`;
+}
+
+function renderTabela(){
+  const fStatus = document.getElementById("filtroStatus").value;
+  const fResp = document.getElementById("filtroResponsavel").value;
+  const fSit = document.getElementById("filtroSituacao").value;
+  const fBusca = document.getElementById("filtroBusca").value.toLowerCase();
+
+  let lista = atendimentos.filter(a=>{
+    if(fStatus && a.Status!==fStatus) return false;
+    if(fResp && a.Responsavel!==fResp) return false;
+    if(fSit && a.Situacao_FollowUp!==fSit) return false;
+    if(fBusca && !String(a.Nome_Cliente||"").toLowerCase().includes(fBusca)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("tabelaBody");
+  if(!lista.length){
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="emoji">🗂️</span>Nenhum atendimento encontrado com os filtros atuais.</div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = lista.map(a=>`
+    <tr class="${a.Situacao_FollowUp==='Atrasado' ? 'row-atrasado':''}">
+      <td><strong>${a.Nome_Cliente||""}</strong></td>
+      <td>${a.Empresa||"-"}</td>
+      <td>${a.Data_Atendimento||"-"}</td>
+      <td>${a.Responsavel||"-"}</td>
+      <td>${a.Assunto||"-"}</td>
+      <td>${badgeStatus(a.Status)}</td>
+      <td>${a.Data_Proximo_FollowUp||"-"}</td>
+      <td>${badgeSituacao(a.Situacao_FollowUp)}</td>
+      <td>
+        <div class="action-icons">
+          <button class="icon-btn" title="Editar" onclick="editarLinha(${a.ID})">✏️</button>
+          <button class="icon-btn del" title="Excluir" onclick="pedirExclusao(${a.ID}, '${(a.Nome_Cliente||"").replace(/'/g,"\\'")}')">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join("");
+}
+
+function abrirNovoAtendimento(){
+  cancelarEdicao();
+  document.getElementById("formSection").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function editarLinha(id){
+  const a = atendimentos.find(x=>Number(x.ID)===Number(id));
+  if(!a) return;
+  document.getElementById("editId").value = a.ID;
+  document.getElementById("f_nome").value = a.Nome_Cliente||"";
+  document.getElementById("f_empresa").value = a.Empresa||"";
+  document.getElementById("f_telefone").value = a.Telefone||"";
+  document.getElementById("f_email").value = a.Email||"";
+  document.getElementById("f_dataAtendimento").value = brParaIso(a.Data_Atendimento);
+  document.getElementById("f_responsavel").value = a.Responsavel||"";
+  document.getElementById("f_assunto").value = a.Assunto||"";
+  document.getElementById("f_status").value = a.Status||"";
+  document.getElementById("f_proximoFollowUp").value = brParaIso(a.Data_Proximo_FollowUp);
+  document.getElementById("f_observacoes").value = a.Observacoes||"";
+
+  document.getElementById("formTitle").textContent = `Editando atendimento — ${a.Nome_Cliente}`;
+  document.getElementById("btnSalvar").textContent = "Salvar alterações";
+  document.getElementById("btnCancelarEdicao").style.display = "inline-flex";
+  document.getElementById("formSection").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function cancelarEdicao(){
+  document.getElementById("formAtendimento").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "Cadastrar atendimento";
+  document.getElementById("btnSalvar").textContent = "Salvar atendimento";
+  document.getElementById("btnCancelarEdicao").style.display = "none";
+}
+
+async function salvarAtendimento(e){
+  e.preventDefault();
+  const id = document.getElementById("editId").value;
+  const dados = {
+    Nome_Cliente: document.getElementById("f_nome").value.trim(),
+    Empresa: document.getElementById("f_empresa").value.trim(),
+    Telefone: document.getElementById("f_telefone").value.trim(),
+    Email: document.getElementById("f_email").value.trim(),
+    Data_Atendimento: isoParaBR(document.getElementById("f_dataAtendimento").value),
+    Responsavel: document.getElementById("f_responsavel").value,
+    Assunto: document.getElementById("f_assunto").value.trim(),
+    Status: document.getElementById("f_status").value,
+    Data_Proximo_FollowUp: isoParaBR(document.getElementById("f_proximoFollowUp").value),
+    Observacoes: document.getElementById("f_observacoes").value.trim()
+  };
+
+  if(!dados.Nome_Cliente || !dados.Data_Atendimento || !dados.Responsavel || !dados.Status){
+    toast("Preencha todos os campos obrigatórios (*)", "error");
+    return;
+  }
+
+  const btn = document.getElementById("btnSalvar");
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="loader"></span> Salvando...`;
+
+  try{
+    const payload = id
+      ? { action:"editar", id:Number(id), dados }
+      : { action:"criar", dados };
+
+    const resp = await fetch(API_URL, {
+      method:"POST",
+      body: JSON.stringify(payload)
+    }).then(r=>r.json());
+
+    if(!resp.ok) throw new Error(resp.erro || "Erro ao salvar");
+
+    toast(id ? "Atendimento atualizado com sucesso!" : "Atendimento cadastrado com sucesso!", "success");
+    cancelarEdicao();
+    await carregarDados();
+  }catch(err){
+    toast("Erro ao salvar: " + err.message, "error");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
+}
+
+function pedirExclusao(id, nome){
+  idParaExcluir = id;
+  document.getElementById("modalNomeCliente").textContent = nome || "este registro";
+  document.getElementById("modalExcluir").classList.add("active");
+}
+function fecharModal(){
+  document.getElementById("modalExcluir").classList.remove("active");
+  idParaExcluir = null;
+}
+async function confirmarExclusao(){
+  if(!idParaExcluir) return;
+  try{
+    const resp = await fetch(API_URL, {
+      method:"POST",
+      body: JSON.stringify({ action:"excluir", id:Number(idParaExcluir) })
+    }).then(r=>r.json());
+    if(!resp.ok) throw new Error(resp.erro || "Erro ao excluir");
+    toast("Atendimento excluído.", "success");
+    fecharModal();
+    await carregarDados();
+  }catch(err){
+    toast("Erro ao excluir: " + err.message, "error");
+    fecharModal();
+  }
+}
+
+carregarDados();
+</script>
+</body>
+</html>
